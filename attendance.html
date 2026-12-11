@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="data:,">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="حضور الموظفين — تطبيق عربي شغال من غير نت، البيانات على جهازك.">
+<title>حضور الموظفين</title>
+<style>
+/* ===== Instinct Arabic App Kit — base styles (shared by all apps) ===== */
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#eef2f4; --card:#ffffff; --ink:#0d211d; --muted:#66787a; --line:#e2e8ea;
+  --brand:#0f766e; --brand-2:#0b5d57; --brand-soft:#e6f4f1;
+  --accent:#f59e0b; --accent-soft:#fef3c7;
+  --danger:#dc2626; --danger-soft:#fee2e2;
+  --ok:#15803d; --ok-soft:#dcfce7;
+  --info:#1d4ed8; --info-soft:#dbeafe;
+  --r:18px; --shadow:0 1px 2px rgba(13,33,29,.06),0 8px 24px -12px rgba(13,33,29,.18);
+  --nav-h:64px;
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Cairo",system-ui,-apple-system,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));
+  overflow-x:hidden;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--brand);text-decoration:none}
+
+/* ---- app shell ---- */
+.app{max-width:560px;margin:0 auto;min-height:100vh;position:relative}
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);
+  color:#fff;padding:16px 18px 20px;
+  border-radius:0 0 26px 26px;box-shadow:0 10px 24px -18px rgba(11,93,87,.9);
+}
+.topbar::after{content:"";position:absolute;inset:0;border-radius:0 0 26px 26px;
+  background:radial-gradient(120px 120px at 88% -10%,rgba(255,255,255,.16),transparent 70%),
+             radial-gradient(160px 160px at 8% 120%,rgba(255,255,255,.10),transparent 70%);
+  pointer-events:none}
+.tb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.tb-title{font-size:19px;font-weight:700;letter-spacing:-.2px}
+.tb-sub{font-size:12.5px;opacity:.85;margin-top:2px}
+.tb-btn{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;
+  display:grid;place-items:center;flex:0 0 auto}
+.tb-btn:active{background:rgba(255,255,255,.28)}
+.tb-stats{display:flex;gap:10px;margin-top:14px;position:relative;z-index:1}
+.stat{flex:1;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.16);
+  border-radius:14px;padding:9px 11px;backdrop-filter:blur(4px)}
+.stat b{display:block;font-size:16px;font-weight:700;letter-spacing:-.3px}
+.stat span{font-size:11px;opacity:.85}
+
+.page{padding:16px 14px 24px}
+.view[hidden]{display:none}
+
+/* ---- cards & lists ---- */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.card.tight{padding:0;overflow:hidden}
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}
+.sec-title h2{font-size:15px;font-weight:700}
+.sec-title .link{font-size:12.5px;color:var(--brand);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.tiny{font-size:11.5px}
+.bold{font-weight:700}
+.center{text-align:center}
+.row{display:flex;align-items:center;gap:10px}
+.row.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.ellip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+.item:last-child{border-bottom:0}
+.item:active{background:#f6f9f9}
+.avatar{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
+  background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:15px}
+.avatar.amber{background:var(--accent-soft);color:#92400e}
+.avatar.blue{background:var(--info-soft);color:var(--info)}
+.avatar.red{background:var(--danger-soft);color:var(--danger)}
+.avatar.green{background:var(--ok-soft);color:var(--ok)}
+.item .t{font-weight:600;font-size:14.5px}
+.item .s{font-size:12px;color:var(--muted);margin-top:1px}
+.item .end{text-align:left;flex:0 0 auto}
+
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;
+  padding:3px 9px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
+.badge.amber{background:var(--accent-soft);color:#92400e}
+.badge.red{background:var(--danger-soft);color:var(--danger)}
+.badge.green{background:var(--ok-soft);color:var(--ok)}
+.badge.blue{background:var(--info-soft);color:var(--info)}
+.badge.gray{background:#eef1f2;color:var(--muted)}
+
+/* ---- buttons ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:46px;padding:0 18px;border-radius:14px;font-weight:700;font-size:14.5px;
+  background:var(--brand);color:#fff;transition:transform .06s ease,filter .15s}
+.btn:active{transform:scale(.985);filter:brightness(.95)}
+.btn.block{width:100%}
+.btn.ghost{background:var(--brand-soft);color:var(--brand)}
+.btn.outline{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:var(--danger-soft);color:var(--danger)}
+.btn.amber{background:var(--accent);color:#4a2c00}
+.btn.sm{height:36px;padding:0 13px;font-size:13px;border-radius:11px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.iconbtn{width:38px;height:38px;border-radius:11px;background:#f1f5f5;color:var(--muted);display:grid;place-items:center}
+.iconbtn:active{background:#e6ecec}
+
+/* ---- forms ---- */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.input,select.input,textarea.input{
+  width:100%;height:46px;padding:0 13px;border-radius:13px;border:1.5px solid var(--line);
+  background:#fbfdfd;outline:none;transition:border-color .15s,background .15s}
+textarea.input{height:auto;min-height:74px;padding:11px 13px;resize:vertical}
+.input:focus{border-color:var(--brand);background:#fff}
+select.input{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(0% + 16px) 21px,calc(0% + 21px) 21px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-left:34px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---- bottom sheet ---- */
+.sheet-wrap{position:fixed;inset:0;z-index:60;display:none}
+.sheet-wrap.open{display:block}
+.sheet-bg{position:absolute;inset:0;background:rgba(10,25,22,.45);backdrop-filter:blur(2px)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;
+  background:#fff;border-radius:24px 24px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom,0px));
+  max-height:92vh;overflow:auto;animation:up .22s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.sheet .grab{width:40px;height:4px;border-radius:99px;background:#dde5e5;margin:6px auto 12px}
+.sheet h3{font-size:17px;font-weight:700;margin-bottom:12px}
+
+/* ---- toast ---- */
+#toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 18px);transform:translate(-50%,20px);
+  background:#0d211d;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:600;
+  opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:88%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---- bottom nav ---- */
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:40;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  display:flex;max-width:560px;margin:0 auto}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:10.5px;font-weight:600;color:#8a9a9a;padding:6px 2px 4px}
+.nav button svg{width:22px;height:22px;stroke-width:1.9}
+.nav button.on{color:var(--brand)}
+.nav button.on svg{stroke-width:2.4}
+.nav .fabwrap{flex:0 0 68px;display:grid;place-items:center}
+.fab{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  color:#fff;display:grid;place-items:center;margin-top:-22px;box-shadow:0 10px 20px -8px rgba(11,93,87,.75)}
+.fab:active{transform:scale(.96)}
+
+/* ---- misc ---- */
+.empty{text-align:center;padding:38px 20px;color:var(--muted)}
+.empty .ico{font-size:34px;margin-bottom:8px;opacity:.55}
+.empty b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:3px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:7px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--line);
+  font-size:13px;font-weight:600;color:var(--muted)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.divider{height:1px;background:var(--line);margin:12px 0}
+.kv{display:flex;justify-content:space-between;padding:7px 0;font-size:14px}
+.kv.total{font-weight:800;font-size:16.5px;border-top:1.5px dashed var(--line);margin-top:6px;padding-top:12px}
+.stepper{display:flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.stepper button{width:34px;height:34px;display:grid;place-items:center;font-size:18px;font-weight:700;color:var(--brand);background:#f7fafa}
+.stepper span{min-width:30px;text-align:center;font-weight:700;font-size:14px}
+.wa{background:#25d366;color:#fff}
+.print-only{display:none}
+@media print{
+  .topbar,.nav,.sheet-wrap,#toast,.no-print{display:none!important}
+  body{background:#fff;padding:0}
+  .print-only{display:block}
+  .card{box-shadow:none;border:1px solid #ddd}
+}
+@media (min-width:520px){ .page{padding:18px 20px 28px} }
+
+</style>
+</head>
+<body data-key="attendance">
+<div class="app">
+<header class="topbar">
+  <div class="tb-row">
+    <div><div class="tb-title">حضور الموظفين</div><div class="tb-sub">حضور · انصراف · الموقع</div></div>
+    <button class="tb-btn" id="btnAddEmp" aria-label="موظف جديد">+</button>
+  </div>
+  <div class="tb-stats">
+    <div class="stat"><b id="stIn">0</b><span>حاضر النهارده</span></div>
+    <div class="stat"><b id="stOut">0</b><span>انصرف</span></div>
+    <div class="stat"><b id="stHours">0</b><span>إجمالي ساعات</span></div>
+  </div>
+</header>
+
+<main class="page">
+  <section class="view" id="v-today">
+    <div class="card tight" id="empList"></div>
+  </section>
+
+  <section class="view" id="v-log" hidden>
+    <div class="sec-title"><h2>سجل الأيام</h2></div>
+    <div class="chips" id="dayChips" style="margin-bottom:10px"></div>
+    <div class="card tight" id="logList"></div>
+  </section>
+</main>
+
+<nav class="nav">
+  <button data-view="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>النهارده</span></button>
+  <button data-view="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5h16v16H4z"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span>السجل</span></button>
+</nav>
+
+<div class="sheet-wrap" id="shEmp">
+  <div class="sheet-bg"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3 id="empTitle">موظف جديد</h3>
+    <div class="field"><label>اسم الموظف</label><input class="input" id="eName" placeholder="مثال: كريم مصطفى"></div>
+    <div class="grid2">
+      <div class="field"><label>الوظيفة</label><input class="input" id="eRole" placeholder="كاشير / فني"></div>
+      <div class="field"><label>الموبايل</label><input class="input" id="ePhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>بداية العمل</label><input class="input" id="eFrom" type="time" value="09:00"></div>
+      <div class="field"><label>نهاية العمل</label><input class="input" id="eTo" type="time" value="17:00"></div>
+    </div>
+    <div class="grid2">
+      <button class="btn" id="btnSaveEmp">حفظ</button>
+      <button class="btn danger" id="btnDelEmp" hidden>حذف</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="shPunch">
+  <div class="sheet-bg"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3 id="punchName">تسجيل حضور</h3>
+    <div class="card" style="box-shadow:none;border:1px solid var(--line);padding:10px 12px" id="punchBody"></div>
+    <div id="geoStatus" class="small muted center" style="margin:10px 0">بجيب موقعك…</div>
+    <button class="btn block" id="btnPunch">تأكيد</button>
+    <button class="btn ghost block" style="margin-top:8px" data-close="shPunch">إلغاء</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="errbar" hidden style="position:fixed;top:0;left:0;right:0;background:#dc2626;color:#fff;padding:8px 12px;font-size:12px;z-index:99"></div>
+<style>
+.emp{display:flex;align-items:center;gap:11px;padding:13px 14px;border-bottom:1px solid var(--line)}
+.emp:last-child{border-bottom:0}
+.emp .nm{font-weight:700;font-size:14.5px}
+.emp .mt{font-size:12px;color:var(--muted)}
+.geo-ok{color:var(--ok);font-weight:600}
+.geo-no{color:var(--danger);font-weight:600}
+</style>
+
+</div>
+<script>
+
+</script>
+<script>
+/* ===== shared helpers ===== */
+(function(){
+  const P = document.body.dataset.key || 'app';
+  const mem = {};
+  const store = {
+    get(k, d){ try{ const v = localStorage.getItem(P+'.'+k); return v ? JSON.parse(v) : (d!==undefined?d:null); }
+               catch(e){ return k in mem ? mem[k] : (d!==undefined?d:null); } },
+    set(k, v){ try{ localStorage.setItem(P+'.'+k, JSON.stringify(v)); }catch(e){ mem[k]=v; } }
+  };
+  window.store = store;
+  window.uid = ()=> Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+  window.esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  window.money = n => (Math.round((+n||0)*100)/100).toLocaleString('en-US') + ' ج.م';
+  window.num = n => (+n||0).toLocaleString('en-US');
+  window.pad = n => String(n).padStart(2,'0');
+  window.todayISO = () => { const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+  window.nowTime = () => { const d=new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); };
+  window.dateAr = iso => { if(!iso) return ''; const [y,m,d]=iso.split('-').map(Number);
+    const days=['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+    const mo=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    const dt=new Date(y,m-1,d); return days[dt.getDay()]+' '+d+' '+mo[m-1]; };
+  window.shortDate = iso => { if(!iso) return ''; const [y,m,d]=iso.split('-'); return d+'/'+m; };
+  window.addDays = (iso,n) => { const [y,m,d]=iso.split('-').map(Number); const dt=new Date(y,m-1,d+n);
+    return dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate()); };
+  window.daysBetween = (a,b) => Math.round((new Date(b)-new Date(a))/86400000);
+  window.toast = (msg, ms) => { const t=document.getElementById('toast'); if(!t) return;
+    t.textContent=msg; t.classList.add('show'); clearTimeout(window.__tt);
+    window.__tt=setTimeout(()=>t.classList.remove('show'), ms||2200); };
+  window.openSheet = id => { const s=document.getElementById(id); if(s){ s.classList.add('open'); document.body.style.overflow='hidden'; } };
+  window.closeSheet = id => { const s=document.getElementById(id); if(s){ s.classList.remove('open'); document.body.style.overflow=''; } };
+  window.wa = (phone, text) => {
+    let p = String(phone||'').replace(/[^0-9]/g,'');
+    if(p.startsWith('00')) p=p.slice(2);
+    if(p.startsWith('0')) p='20'+p.slice(1);
+    if(!p) return alert('مفيش رقم تليفون محفوظ');
+    const url='https://wa.me/'+p+'?text='+encodeURIComponent(text);
+    const w=window.open(url,'_blank'); if(!w) location.href=url;
+  };
+  window.copyText = async text => { try{ await navigator.clipboard.writeText(text); toast('اتنسخ ✓'); }
+    catch(e){ const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); ta.remove(); toast('اتنسخ ✓'); } };
+  window.shareText = async (title, text) => {
+    if(navigator.share){ try{ await navigator.share({title, text}); return; }catch(e){} }
+    copyText(text);
+  };
+  window.$ = s => document.querySelector(s);
+  window.$$ = s => Array.from(document.querySelectorAll(s));
+  window.on = (sel, ev, fn) => $$(sel).forEach(e=>e.addEventListener(ev,fn));
+  // visible error banner so a broken app is never mistaken for a working one
+  window.addEventListener('error', e=>{
+    const b=document.getElementById('errbar'); if(!b) return;
+    b.hidden=false; b.textContent='خطأ: '+(e.message||'مشكلة في التشغيل');
+  });
+  document.addEventListener('click', e=>{
+    const b=e.target.closest('[data-close]'); if(b) closeSheet(b.dataset.close);
+    const bg=e.target.closest('.sheet-bg'); if(bg) bg.parentElement.classList.remove('open'), document.body.style.overflow='';
+  });
+})();
+
+</script>
+<script>
+/* ===== حضور الموظفين ===== */
+(function(){
+  let emps = store.get('emps', null);
+  if(!emps){ emps = [
+    {id:uid(), name:'كريم مصطفى', role:'كاشير', phone:'01001234567', from:'09:00', to:'17:00'},
+    {id:uid(), name:'حسن عبد العال', role:'فني', phone:'01122334455', from:'10:00', to:'18:00'},
+    {id:uid(), name:'نادية سمير', role:'مبيعات', phone:'01233445566', from:'12:00', to:'20:00'}
+  ]; store.set('emps', emps); }
+  let logs = store.get('logs', []);   // {id, emp, date, in, out, inLoc, outLoc}
+  let editing = null, active = null, geo = null, selDay = todayISO();
+  const save = ()=>{ store.set('emps', emps); store.set('logs', logs); };
+
+  function go(v){
+    $$('.view').forEach(s=> s.hidden = s.id !== 'v-'+v);
+    $$('.nav button').forEach(b=> b.classList.toggle('on', b.dataset.view===v));
+    window.scrollTo({top:0});
+  }
+  $$('.nav button').forEach(b=> b.addEventListener('click', ()=>go(b.dataset.view)));
+
+  const logOf = (empId, date) => logs.find(l=> l.emp===empId && l.date===date);
+  const minutes = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
+
+  function renderToday(){
+    const el = document.getElementById('empList');
+    if(!emps.length){ el.innerHTML = '<div class="empty"><div class="ico">👷</div><b>مفيش موظفين</b>اضغط + وضيف أول موظف</div>'; return; }
+    const today = todayISO();
+    el.innerHTML = emps.map(e=>{
+      const l = logOf(e.id, today);
+      const late = l && l.in && minutes(l.in) > minutes(e.from);
+      const badge = !l||!l.in ? '<span class="badge gray">لسه مجاش</span>'
+        : l.out ? '<span class="badge blue">انصرف '+l.out+'</span>'
+        : late ? '<span class="badge amber">حضر '+l.in+' متأخر</span>' : '<span class="badge green">حضر '+l.in+'</span>';
+      return `<div class="emp" data-e="${e.id}">
+        <div class="avatar ${l&&l.in?(l.out?'blue':'green'):''}">${esc(e.name.slice(0,2))}</div>
+        <div class="grow"><div class="nm ellip">${esc(e.name)}</div>
+          <div class="mt ellip">${esc(e.role)} · ${e.from}–${e.to}${l&&l.inLoc?' · 📍 موقع متسجل':''}</div></div>
+        <div class="end">${badge}</div>
+      </div>`;
+    }).join('');
+    el.querySelectorAll('[data-e]').forEach(x=> x.onclick = ()=> openPunch(x.dataset.e));
+    stats();
+  }
+
+  function stats(){
+    const today = todayISO();
+    const t = logs.filter(l=> l.date===today);
+    const hours = logs.reduce((s,l)=> s + (l.in && l.out ? Math.max(0, (minutes(l.out)-minutes(l.in))/60) : 0), 0);
+    document.getElementById('stIn').textContent = num(t.filter(l=>l.in).length);
+    document.getElementById('stOut').textContent = num(t.filter(l=>l.out).length);
+    document.getElementById('stHours').textContent = (Math.round(hours*10)/10).toLocaleString('en-US');
+  }
+
+  function openPunch(id){
+    active = emps.find(e=>e.id===id);
+    if(!active) return;
+    const today = todayISO();
+    let l = logOf(active.id, today);
+    if(!l){ l = {id:uid(), emp:active.id, date:today, in:'', out:'', inLoc:null, outLoc:null}; }
+    const punching = !l.in ? 'in' : (!l.out ? 'out' : null);
+    document.getElementById('punchName').textContent = active.name;
+    document.getElementById('punchBody').innerHTML = `
+      <div class="kv"><span>الوظيفة</span><span>${esc(active.role)}</span></div>
+      <div class="kv"><span>الدوام</span><span>${active.from} – ${active.to}</span></div>
+      <div class="kv"><span>الحضور</span><span>${l.in || '—'}</span></div>
+      <div class="kv"><span>الانصراف</span><span>${l.out || '—'}</span></div>`;
+    const btn = document.getElementById('btnPunch');
+    if(!punching){
+      btn.disabled = true; btn.textContent = 'خلص يومه ✓';
+      document.getElementById('geoStatus').textContent = '';
+    } else {
+      btn.disabled = false;
+      btn.textContent = punching==='in' ? 'تسجيل حضور الآن' : 'تسجيل انصراف الآن';
+      btn.onclick = ()=>{
+        const now = nowTime();
+        if(punching==='in'){ l.in = now; l.inLoc = geo; } else { l.out = now; l.outLoc = geo; }
+        if(!logs.find(x=>x.id===l.id)) logs.unshift(l);
+        save(); closeSheet('shPunch'); renderToday(); renderLog(); toast((punching==='in'?'اتسجل الحضور ':'اتسجل الانصراف ')+now);
+      };
+      // location
+      geo = null;
+      const gs = document.getElementById('geoStatus');
+      gs.innerHTML = 'بجيب موقعك…';
+      if(navigator.geolocation){
+        navigator.geolocation.getCurrentPosition(
+          pos => { geo = {lat:+pos.coords.latitude.toFixed(5), lon:+pos.coords.longitude.toFixed(5)};
+            gs.innerHTML = '<span class="geo-ok">✓ الموقع اتسجل</span> · ' + geo.lat + ', ' + geo.lon; },
+          err => { gs.innerHTML = '<span class="geo-no">الموقع مش متاح</span> — هيتسجل الوقت بس. (محتاج تسمح للموقع في المتصفح)'; },
+          {timeout: 8000, maximumAge: 60000}
+        );
+      } else gs.innerHTML = '<span class="geo-no">الجهاز مش بيدعم الموقع</span> — هيتسجل الوقت بس';
+    }
+    openSheet('shPunch');
+  }
+
+  /* employees */
+  function openEmp(id){
+    editing = id ? emps.find(e=>e.id===id) : null;
+    document.getElementById('empTitle').textContent = editing?'تعديل الموظف':'موظف جديد';
+    document.getElementById('eName').value = editing?editing.name:'';
+    document.getElementById('eRole').value = editing?editing.role:'';
+    document.getElementById('ePhone').value = editing?editing.phone:'';
+    document.getElementById('eFrom').value = editing?editing.from:'09:00';
+    document.getElementById('eTo').value = editing?editing.to:'17:00';
+    document.getElementById('btnDelEmp').hidden = !editing;
+    openSheet('shEmp');
+  }
+  document.getElementById('btnAddEmp').onclick = ()=> openEmp(null);
+  document.getElementById('btnSaveEmp').onclick = ()=>{
+    const name = document.getElementById('eName').value.trim();
+    if(!name){ toast('اكتب اسم الموظف'); return; }
+    const data = {name, role:document.getElementById('eRole').value.trim(),
+      phone:document.getElementById('ePhone').value.trim(),
+      from:document.getElementById('eFrom').value||'09:00', to:document.getElementById('eTo').value||'17:00'};
+    if(editing) Object.assign(editing, data); else emps.push({id:uid(), ...data});
+    save(); closeSheet('shEmp'); renderToday(); toast('اتحفظ ✓');
+  };
+  document.getElementById('btnDelEmp').onclick = ()=>{
+    if(!editing) return;
+    if(!confirm('تحذف الموظف "'+editing.name+'"؟')) return;
+    emps = emps.filter(e=>e.id!==editing.id); logs = logs.filter(l=>l.emp!==editing.id);
+    save(); closeSheet('shEmp'); renderToday(); renderLog(); toast('اتحذف');
+  };
+  // تعديل موظف: من شاشة البصمة، ضغطة مطولة على الاسم مش عملية — نضيف زرار
+  function renderLog(){
+    const el = document.getElementById('dayChips');
+    let html = '';
+    const seen = Array.from(new Set(logs.map(l=>l.date))).sort().reverse().slice(0,7);
+    if(!seen.includes(selDay)) seen.unshift(selDay);
+    html = seen.map(d=>`<button class="chip ${d===selDay?'on':''}" data-d="${d}">${d===todayISO()?'النهارده':shortDate(d)}</button>`).join('');
+    el.innerHTML = html;
+    el.querySelectorAll('[data-d]').forEach(b=> b.onclick = ()=>{ selDay = b.dataset.d; renderLog(); });
+    const list = logs.filter(l=> l.date===selDay);
+    const lw = document.getElementById('logList');
+    if(!list.length){ lw.innerHTML = '<div class="empty"><div class="ico">🗓️</div><b>مفيش سجل في اليوم ده</b></div>'; return; }
+    lw.innerHTML = list.map(l=>{
+      const e = emps.find(x=>x.id===l.emp);
+      const dur = l.in && l.out ? Math.max(0,(minutes(l.out)-minutes(l.in))/60) : null;
+      const loc = l.inLoc ? `<a href="https://maps.google.com/?q=${l.inLoc.lat},${l.inLoc.lon}" target="_blank" rel="noopener">📍 موقع الحضور</a>` : '';
+      return `<div class="item"><div class="avatar blue">${esc((e?e.name:'?').slice(0,2))}</div>
+        <div class="grow"><div class="t ellip">${esc(e?e.name:'موظف محذوف')}</div>
+        <div class="s">${l.in||'—'} → ${l.out||'—'} ${dur!==null?'· '+dur.toFixed(1)+' ساعة':''} ${loc}</div></div>
+        <div class="end">${l.out?'<span class="badge green">كامل</span>':'<span class="badge amber">مفتوح</span>'}</div></div>`;
+    }).join('');
+  }
+
+  renderToday(); renderLog();
+  window.__appReady = true;
+})();
+
+</script>
+</body>
+</html>
