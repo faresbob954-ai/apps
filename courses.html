@@ -254,6 +254,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
       <button class="btn" id="btnSaveStudent">حفظ</button>
       <button class="btn danger" id="btnDelStudent" hidden>حذف</button>
     </div>
+    <button class="btn outline block" style="margin-top:8px" id="btnMakeCert" hidden>🏅 اطلع شهادة للطالب</button>
   </div>
 </div>
 
@@ -485,6 +486,9 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
     sel.innerHTML = courses.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
     if(editingS) sel.value = editingS.course;
     document.getElementById('btnDelStudent').hidden = !editingS;
+    const mc = document.getElementById('btnMakeCert');
+    mc.hidden = !editingS;
+    mc.onclick = ()=>{ closeSheet('shStudent'); issueCert(editingS.id); };
     openSheet('shStudent');
   }
   document.getElementById('btnSaveStudent').onclick = ()=>{
@@ -493,11 +497,12 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
     const data = {name, phone:document.getElementById('tPhone').value.trim(),
       course:document.getElementById('tCourse').value, paid:+document.getElementById('tPaid').value,
       done:+document.getElementById('tDone').value||0};
-    if(editingS) Object.assign(editingS, data); else students.unshift({id:uid(), ...data});
+    let target;
+    if(editingS){ Object.assign(editingS, data); target = editingS; }
+    else { target = {id:uid(), ...data}; students.unshift(target); }
     save(); closeSheet('shStudent'); renderStudents(); renderChips(); toast('اتحفظ ✓');
-    // offer certificate when course complete
-    const c = crsOf(data.course);
-    if(c && data.done >= c.lessons) setTimeout(()=> issueCert(data.id), 400);
+    const c = crsOf(target.course);
+    if(c && target.done >= c.lessons) setTimeout(()=> issueCert(target.id), 300);
   };
   document.getElementById('btnDelStudent').onclick = ()=>{
     if(!editingS) return;
