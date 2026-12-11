@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="data:,">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="بوت الطلبات — تطبيق عربي شغال من غير نت، البيانات على جهازك.">
+<title>بوت الطلبات</title>
+<style>
+/* ===== Instinct Arabic App Kit — base styles (shared by all apps) ===== */
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#eef2f4; --card:#ffffff; --ink:#0d211d; --muted:#66787a; --line:#e2e8ea;
+  --brand:#0f766e; --brand-2:#0b5d57; --brand-soft:#e6f4f1;
+  --accent:#f59e0b; --accent-soft:#fef3c7;
+  --danger:#dc2626; --danger-soft:#fee2e2;
+  --ok:#15803d; --ok-soft:#dcfce7;
+  --info:#1d4ed8; --info-soft:#dbeafe;
+  --r:18px; --shadow:0 1px 2px rgba(13,33,29,.06),0 8px 24px -12px rgba(13,33,29,.18);
+  --nav-h:64px;
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Cairo",system-ui,-apple-system,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));
+  overflow-x:hidden;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--brand);text-decoration:none}
+
+/* ---- app shell ---- */
+.app{max-width:560px;margin:0 auto;min-height:100vh;position:relative}
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);
+  color:#fff;padding:16px 18px 20px;
+  border-radius:0 0 26px 26px;box-shadow:0 10px 24px -18px rgba(11,93,87,.9);
+}
+.topbar::after{content:"";position:absolute;inset:0;border-radius:0 0 26px 26px;
+  background:radial-gradient(120px 120px at 88% -10%,rgba(255,255,255,.16),transparent 70%),
+             radial-gradient(160px 160px at 8% 120%,rgba(255,255,255,.10),transparent 70%);
+  pointer-events:none}
+.tb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.tb-title{font-size:19px;font-weight:700;letter-spacing:-.2px}
+.tb-sub{font-size:12.5px;opacity:.85;margin-top:2px}
+.tb-btn{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;
+  display:grid;place-items:center;flex:0 0 auto}
+.tb-btn:active{background:rgba(255,255,255,.28)}
+.tb-stats{display:flex;gap:10px;margin-top:14px;position:relative;z-index:1}
+.stat{flex:1;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.16);
+  border-radius:14px;padding:9px 11px;backdrop-filter:blur(4px)}
+.stat b{display:block;font-size:16px;font-weight:700;letter-spacing:-.3px}
+.stat span{font-size:11px;opacity:.85}
+
+.page{padding:16px 14px 24px}
+.view[hidden]{display:none}
+
+/* ---- cards & lists ---- */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.card.tight{padding:0;overflow:hidden}
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}
+.sec-title h2{font-size:15px;font-weight:700}
+.sec-title .link{font-size:12.5px;color:var(--brand);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.tiny{font-size:11.5px}
+.bold{font-weight:700}
+.center{text-align:center}
+.row{display:flex;align-items:center;gap:10px}
+.row.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.ellip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+.item:last-child{border-bottom:0}
+.item:active{background:#f6f9f9}
+.avatar{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
+  background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:15px}
+.avatar.amber{background:var(--accent-soft);color:#92400e}
+.avatar.blue{background:var(--info-soft);color:var(--info)}
+.avatar.red{background:var(--danger-soft);color:var(--danger)}
+.avatar.green{background:var(--ok-soft);color:var(--ok)}
+.item .t{font-weight:600;font-size:14.5px}
+.item .s{font-size:12px;color:var(--muted);margin-top:1px}
+.item .end{text-align:left;flex:0 0 auto}
+
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;
+  padding:3px 9px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
+.badge.amber{background:var(--accent-soft);color:#92400e}
+.badge.red{background:var(--danger-soft);color:var(--danger)}
+.badge.green{background:var(--ok-soft);color:var(--ok)}
+.badge.blue{background:var(--info-soft);color:var(--info)}
+.badge.gray{background:#eef1f2;color:var(--muted)}
+
+/* ---- buttons ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:46px;padding:0 18px;border-radius:14px;font-weight:700;font-size:14.5px;
+  background:var(--brand);color:#fff;transition:transform .06s ease,filter .15s}
+.btn:active{transform:scale(.985);filter:brightness(.95)}
+.btn.block{width:100%}
+.btn.ghost{background:var(--brand-soft);color:var(--brand)}
+.btn.outline{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:var(--danger-soft);color:var(--danger)}
+.btn.amber{background:var(--accent);color:#4a2c00}
+.btn.sm{height:36px;padding:0 13px;font-size:13px;border-radius:11px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.iconbtn{width:38px;height:38px;border-radius:11px;background:#f1f5f5;color:var(--muted);display:grid;place-items:center}
+.iconbtn:active{background:#e6ecec}
+
+/* ---- forms ---- */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.input,select.input,textarea.input{
+  width:100%;height:46px;padding:0 13px;border-radius:13px;border:1.5px solid var(--line);
+  background:#fbfdfd;outline:none;transition:border-color .15s,background .15s}
+textarea.input{height:auto;min-height:74px;padding:11px 13px;resize:vertical}
+.input:focus{border-color:var(--brand);background:#fff}
+select.input{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(0% + 16px) 21px,calc(0% + 21px) 21px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-left:34px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---- bottom sheet ---- */
+.sheet-wrap{position:fixed;inset:0;z-index:60;display:none}
+.sheet-wrap.open{display:block}
+.sheet-bg{position:absolute;inset:0;background:rgba(10,25,22,.45);backdrop-filter:blur(2px)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;
+  background:#fff;border-radius:24px 24px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom,0px));
+  max-height:92vh;overflow:auto;animation:up .22s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.sheet .grab{width:40px;height:4px;border-radius:99px;background:#dde5e5;margin:6px auto 12px}
+.sheet h3{font-size:17px;font-weight:700;margin-bottom:12px}
+
+/* ---- toast ---- */
+#toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 18px);transform:translate(-50%,20px);
+  background:#0d211d;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:600;
+  opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:88%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---- bottom nav ---- */
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:40;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  display:flex;max-width:560px;margin:0 auto}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:10.5px;font-weight:600;color:#8a9a9a;padding:6px 2px 4px}
+.nav button svg{width:22px;height:22px;stroke-width:1.9}
+.nav button.on{color:var(--brand)}
+.nav button.on svg{stroke-width:2.4}
+.nav .fabwrap{flex:0 0 68px;display:grid;place-items:center}
+.fab{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  color:#fff;display:grid;place-items:center;margin-top:-22px;box-shadow:0 10px 20px -8px rgba(11,93,87,.75)}
+.fab:active{transform:scale(.96)}
+
+/* ---- misc ---- */
+.empty{text-align:center;padding:38px 20px;color:var(--muted)}
+.empty .ico{font-size:34px;margin-bottom:8px;opacity:.55}
+.empty b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:3px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:7px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--line);
+  font-size:13px;font-weight:600;color:var(--muted)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.divider{height:1px;background:var(--line);margin:12px 0}
+.kv{display:flex;justify-content:space-between;padding:7px 0;font-size:14px}
+.kv.total{font-weight:800;font-size:16.5px;border-top:1.5px dashed var(--line);margin-top:6px;padding-top:12px}
+.stepper{display:flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.stepper button{width:34px;height:34px;display:grid;place-items:center;font-size:18px;font-weight:700;color:var(--brand);background:#f7fafa}
+.stepper span{min-width:30px;text-align:center;font-weight:700;font-size:14px}
+.wa{background:#25d366;color:#fff}
+.print-only{display:none}
+@media print{
+  .topbar,.nav,.sheet-wrap,#toast,.no-print{display:none!important}
+  body{background:#fff;padding:0}
+  .print-only{display:block}
+  .card{box-shadow:none;border:1px solid #ddd}
+}
+@media (min-width:520px){ .page{padding:18px 20px 28px} }
+
+</style>
+</head>
+<body data-key="tgbot">
+<div class="app">
+<header class="topbar">
+  <div class="tb-row">
+    <div><div class="tb-title">بوت الطلبات</div><div class="tb-sub">تلجرام · منيو · طلبات</div></div>
+    <button class="tb-btn" id="btnAdd" aria-label="صنف جديد">+</button>
+  </div>
+  <div class="tb-stats">
+    <div class="stat"><b id="stNew">0</b><span>طلبات جديدة</span></div>
+    <div class="stat"><b id="stReady">0</b><span>اتجهزت</span></div>
+    <div class="stat"><b id="stToday">0</b><span>طلبات النهارده</span></div>
+  </div>
+</header>
+
+<main class="page">
+  <section class="view" id="v-prod" hidden>
+    <div class="chips" id="catChips" style="margin-bottom:10px"></div>
+    <div class="card tight" id="prodList"></div>
+  </section>
+
+  <section class="view" id="v-orders" hidden>
+    <div class="chips" id="ordChips" style="margin-bottom:10px"></div>
+    <div class="card tight" id="orderList"></div>
+  </section>
+
+  <section class="view" id="v-demo">
+    <div class="card">
+      <div class="row" style="gap:8px;margin-bottom:10px">
+        <div class="avatar" style="background:#229ED9;color:#fff">✈</div>
+        <div><div class="bold" style="font-size:14px">بوت المحل</div><div class="tiny muted">دي تجربة حقيقية للي العميل هيشوفه</div></div>
+      </div>
+      <div class="chat" id="chat"></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px" id="chatActions"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-setup" hidden>
+    <div class="card">
+      <div class="bold" style="font-size:15px;margin-bottom:8px">إزاي البوت يشتغل ببلاش</div>
+      <div class="small" style="line-height:1.9">
+        <p>1. افتح تلجرام وكلّم <b>@BotFather</b> → اكتب <b>/newbot</b> → اختار اسم ويوزر → هيبعتلك <b>توكن</b>.</p>
+        <p>2. اضغط «نسخ كود البوت» تحت — الكود جواه منيو المحل وأسعاره اللي في التطبيق.</p>
+        <p>3. شغّل الكود على أي استضافة مجانية بتشغيل بايثون (زي Replit أو PythonAnywhere) — مجاني وبدون بطاقة.</p>
+        <p>4. أول ما يشتغل، العميل يفتح البوت ويطلب، والطلب يوصلك على تلجرام.</p>
+        <p class="muted">التطبيق ده بيجهّز المنيو والكود والطلبات. تشغيل البوت ٢٤ ساعة محتاج الكود يفضل شغال على استضافة — مفيش طريقة يشتغل من الموبايل لوحده.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row between" style="margin-bottom:8px"><div class="bold small">كود البوت</div><div class="tiny muted" id="codeLen"></div></div>
+      <pre id="codeBox" class="code"></pre>
+      <div class="grid2" style="margin-top:10px">
+        <button class="btn" id="btnCopyCode">نسخ كود البوت</button>
+        <button class="btn outline" id="btnCopyMenu">نسخ المنيو JSON</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="nav">
+  <button data-view="demo" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a8 8 0 1 1-3.2-6.4"/><path d="M3 21l2.4-4"/></svg><span>تجربة</span></button>
+  <button data-view="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16v14H4z"/><path d="M8 3v4M16 3v4M8 11h8M8 15h5"/></svg><span>الطلبات</span></button>
+  <button data-view="prod"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7z"/><path d="M3 7l9 4 9-4"/></svg><span>المنيو</span></button>
+  <button data-view="setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3.4"/></svg><span>التجهيز</span></button>
+</nav>
+
+<div class="sheet-wrap" id="shProd">
+  <div class="sheet-bg"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3 id="pTitle">صنف جديد</h3>
+    <div class="field"><label>اسم الصنف</label><input class="input" id="pName" placeholder="مثال: برجر لحم"></div>
+    <div class="grid2">
+      <div class="field"><label>السعر</label><input class="input" id="pPrice" inputmode="decimal" placeholder="0"></div>
+      <div class="field"><label>القسم</label><select class="input" id="pCat"><option>أكل</option><option>مشروبات</option><option>حلويات</option></select></div>
+    </div>
+    <div class="grid2">
+      <button class="btn" id="btnSaveProd">حفظ</button>
+      <button class="btn danger" id="btnDelProd" hidden>حذف</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="errbar" hidden style="position:fixed;top:0;left:0;right:0;background:#dc2626;color:#fff;padding:8px 12px;font-size:12px;z-index:99"></div>
+<style>
+.chat{background:#f2f6f8;border-radius:14px;padding:10px;min-height:220px;max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:82%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.5}
+.msg.bot{background:#fff;align-self:flex-start;border-bottom-right-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.msg.me{background:#dcf8c6;align-self:flex-end;border-bottom-left-radius:4px}
+.kbd{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.kb{background:#eef6fb;border:1px solid #b6d6e8;color:#14536f;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:600}
+.code{background:#0d211d;color:#d8f3ee;border-radius:12px;padding:12px;font-size:11px;line-height:1.6;
+  overflow:auto;max-height:260px;direction:ltr;text-align:left;white-space:pre;margin:0}
+.ord{display:flex;align-items:center;gap:11px;padding:13px 14px;border-bottom:1px solid var(--line)}
+.ord:last-child{border-bottom:0}
+</style>
+
+</div>
+<script>
+
+</script>
+<script>
+/* ===== shared helpers ===== */
+(function(){
+  const P = document.body.dataset.key || 'app';
+  const mem = {};
+  const store = {
+    get(k, d){ try{ const v = localStorage.getItem(P+'.'+k); return v ? JSON.parse(v) : (d!==undefined?d:null); }
+               catch(e){ return k in mem ? mem[k] : (d!==undefined?d:null); } },
+    set(k, v){ try{ localStorage.setItem(P+'.'+k, JSON.stringify(v)); }catch(e){ mem[k]=v; } }
+  };
+  window.store = store;
+  window.uid = ()=> Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+  window.esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  window.money = n => (Math.round((+n||0)*100)/100).toLocaleString('en-US') + ' ج.م';
+  window.num = n => (+n||0).toLocaleString('en-US');
+  window.pad = n => String(n).padStart(2,'0');
+  window.todayISO = () => { const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+  window.nowTime = () => { const d=new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); };
+  window.dateAr = iso => { if(!iso) return ''; const [y,m,d]=iso.split('-').map(Number);
+    const days=['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+    const mo=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    const dt=new Date(y,m-1,d); return days[dt.getDay()]+' '+d+' '+mo[m-1]; };
+  window.shortDate = iso => { if(!iso) return ''; const [y,m,d]=iso.split('-'); return d+'/'+m; };
+  window.addDays = (iso,n) => { const [y,m,d]=iso.split('-').map(Number); const dt=new Date(y,m-1,d+n);
+    return dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate()); };
+  window.daysBetween = (a,b) => Math.round((new Date(b)-new Date(a))/86400000);
+  window.toast = (msg, ms) => { const t=document.getElementById('toast'); if(!t) return;
+    t.textContent=msg; t.classList.add('show'); clearTimeout(window.__tt);
+    window.__tt=setTimeout(()=>t.classList.remove('show'), ms||2200); };
+  window.openSheet = id => { const s=document.getElementById(id); if(s){ s.classList.add('open'); document.body.style.overflow='hidden'; } };
+  window.closeSheet = id => { const s=document.getElementById(id); if(s){ s.classList.remove('open'); document.body.style.overflow=''; } };
+  window.wa = (phone, text) => {
+    let p = String(phone||'').replace(/[^0-9]/g,'');
+    if(p.startsWith('00')) p=p.slice(2);
+    if(p.startsWith('0')) p='20'+p.slice(1);
+    if(!p) return alert('مفيش رقم تليفون محفوظ');
+    const url='https://wa.me/'+p+'?text='+encodeURIComponent(text);
+    const w=window.open(url,'_blank'); if(!w) location.href=url;
+  };
+  window.copyText = async text => { try{ await navigator.clipboard.writeText(text); toast('اتنسخ ✓'); }
+    catch(e){ const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); ta.remove(); toast('اتنسخ ✓'); } };
+  window.shareText = async (title, text) => {
+    if(navigator.share){ try{ await navigator.share({title, text}); return; }catch(e){} }
+    copyText(text);
+  };
+  window.$ = s => document.querySelector(s);
+  window.$$ = s => Array.from(document.querySelectorAll(s));
+  window.on = (sel, ev, fn) => $$(sel).forEach(e=>e.addEventListener(ev,fn));
+  // visible error banner so a broken app is never mistaken for a working one
+  window.addEventListener('error', e=>{
+    const b=document.getElementById('errbar'); if(!b) return;
+    b.hidden=false; b.textContent='خطأ: '+(e.message||'مشكلة في التشغيل');
+  });
+  document.addEventListener('click', e=>{
+    const b=e.target.closest('[data-close]'); if(b) closeSheet(b.dataset.close);
+    const bg=e.target.closest('.sheet-bg'); if(bg) bg.parentElement.classList.remove('open'), document.body.style.overflow='';
+  });
+})();
+
+</script>
+<script>
+/* ===== بوت الطلبات على تلجرام ===== */
+(function(){
+  let prods = store.get('prods', null);
+  if(!prods){ prods = [
+    {id:uid(), name:'برجر لحم مزدوج', price:95, cat:'أكل'},
+    {id:uid(), name:'شاورما فراخ', price:70, cat:'أكل'},
+    {id:uid(), name:'بطاطس وسط', price:30, cat:'أكل'},
+    {id:uid(), name:'كولا 330 مل', price:15, cat:'مشروبات'},
+    {id:uid(), name:'عصير مانجا', price:35, cat:'مشروبات'},
+    {id:uid(), name:'كيك شوكولاتة', price:45, cat:'حلويات'}
+  ]; store.set('prods', prods); }
+  let orders = store.get('orders', []);
+  let editing = null, selCat = 'أكل', ordFilter = 'new';
+  const save = ()=>{ store.set('prods', prods); store.set('orders', orders); };
+  const cats = ()=> Array.from(new Set(prods.map(p=>p.cat)));
+
+  function go(v){
+    $$('.view').forEach(s=> s.hidden = s.id !== 'v-'+v);
+    $$('.nav button').forEach(b=> b.classList.toggle('on', b.dataset.view===v));
+    window.scrollTo({top:0});
+  }
+  $$('.nav button').forEach(b=> b.addEventListener('click', ()=>go(b.dataset.view)));
+
+  /* ---- products ---- */
+  function renderCats(){
+    const el = document.getElementById('catChips');
+    el.innerHTML = cats().map(c=>`<button class="chip ${c===selCat?'on':''}" data-c="${c}">${esc(c)}</button>`).join('');
+    el.querySelectorAll('[data-c]').forEach(b=> b.onclick = ()=>{ selCat = b.dataset.c; renderCats(); renderProds(); });
+  }
+  function renderProds(){
+    const el = document.getElementById('prodList');
+    const list = prods.filter(p=> p.cat===selCat);
+    el.innerHTML = list.length ? list.map(p=>`<div class="item" data-p="${p.id}">
+      <div class="avatar">${esc(p.name.slice(0,2))}</div>
+      <div class="grow"><div class="t ellip">${esc(p.name)}</div><div class="s">${esc(p.cat)}</div></div>
+      <div class="end bold">${money(p.price)}</div></div>`).join('')
+      : '<div class="empty"><div class="ico">🍔</div><b>القسم فاضي</b>ضيف صنف بـ +</div>';
+    el.querySelectorAll('[data-p]').forEach(x=> x.onclick = ()=> openProd(x.dataset.p));
+    stats();
+  }
+  function openProd(id){
+    editing = id ? prods.find(p=>p.id===id) : null;
+    document.getElementById('pTitle').textContent = editing?'تعديل الصنف':'صنف جديد';
+    document.getElementById('pName').value = editing?editing.name:'';
+    document.getElementById('pPrice').value = editing?editing.price:'';
+    document.getElementById('pCat').value = editing?editing.cat:selCat;
+    document.getElementById('btnDelProd').hidden = !editing;
+    openSheet('shProd');
+  }
+  document.getElementById('btnAdd').onclick = ()=> openProd(null);
+  document.getElementById('btnSaveProd').onclick = ()=>{
+    const name = document.getElementById('pName').value.trim();
+    if(!name){ toast('اكتب اسم الصنف'); return; }
+    const data = {name, price:+document.getElementById('pPrice').value||0, cat:document.getElementById('pCat').value};
+    if(editing) Object.assign(editing, data); else prods.push({id:uid(), ...data});
+    save(); closeSheet('shProd'); renderCats(); renderProds(); renderCode(); toast('اتحفظ ✓');
+  };
+  document.getElementById('btnDelProd').onclick = ()=>{
+    if(!editing) return;
+    if(!confirm('تحذف "'+editing.name+'"؟')) return;
+    prods = prods.filter(p=>p.id!==editing.id); save();
+    closeSheet('shProd'); renderCats(); renderProds(); renderCode(); toast('اتحذف');
+  };
+
+  /* ---- orders ---- */
+  function renderOrders(){
+    const el = document.getElementById('ordChips');
+    const opts = [['new','جديد'],['ready','اتجهز'],['done','اتسلم'],['all','الكل']];
+    el.innerHTML = opts.map(([k,l])=>{
+      const n = k==='all'?orders.length:orders.filter(o=>o.status===k).length;
+      return `<button class="chip ${ordFilter===k?'on':''}" data-f="${k}">${l} (${n})</button>`;
+    }).join('');
+    el.querySelectorAll('[data-f]').forEach(b=> b.onclick = ()=>{ ordFilter = b.dataset.f; renderOrders(); });
+    const list = orders.filter(o=> ordFilter==='all' || o.status===ordFilter);
+    const box = document.getElementById('orderList');
+    if(!list.length){ box.innerHTML = '<div class="empty"><div class="ico">🧾</div><b>مفيش طلبات هنا</b>جرّب من تبويب «تجربة» كأنك عميل</div>'; return; }
+    box.innerHTML = list.map(o=>{
+      const badge = o.status==='new'?'<span class="badge amber">جديد</span>':o.status==='ready'?'<span class="badge green">اتجهز</span>':'<span class="badge blue">اتسلم</span>';
+      return `<div class="ord" data-o="${o.id}">
+        <div class="avatar ${o.status==='new'?'amber':o.status==='ready'?'green':'blue'}">${esc(o.name.slice(0,2))}</div>
+        <div class="grow"><div class="t ellip">${esc(o.name)} · ${money(o.total)}</div>
+          <div class="s ellip">${o.items.map(i=>i.name+' ×'+i.qty).join(' · ')}</div></div>
+        <div class="end">${badge}</div></div>`;
+    }).join('');
+    box.querySelectorAll('[data-o]').forEach(x=> x.onclick = ()=> nextStatus(x.dataset.o));
+    stats();
+  }
+  function nextStatus(id){
+    const o = orders.find(x=>x.id===id);
+    if(!o) return;
+    if(o.status==='new'){ o.status='ready'; toast('الطلب اتعلّم «اتجهز» ✓'); }
+    else if(o.status==='ready'){ o.status='done'; toast('الطلب اتعلّم «اتسلم» ✓'); }
+    else { toast('الطلب مكتمل'); return; }
+    save(); renderOrders();
+  }
+  function stats(){
+    const today = todayISO();
+    document.getElementById('stNew').textContent = num(orders.filter(o=>o.status==='new').length);
+    document.getElementById('stReady').textContent = num(orders.filter(o=>o.status==='ready').length);
+    document.getElementById('stToday').textContent = num(orders.filter(o=>o.date===today).length);
+  }
+
+  /* ---- chat demo ---- */
+  let cart = {}, step = 'home';
+  function bubble(who, html){ 
+    const c = document.getElementById('chat');
+    const d = document.createElement('div'); d.className = 'msg '+who; d.innerHTML = html; c.appendChild(d); c.scrollTop = c.scrollHeight;
+  }
+  function actions(list){
+    const el = document.getElementById('chatActions');
+    el.innerHTML = list.map((a,i)=>`<button class="kb" data-a="${i}">${esc(a.label)}</button>`).join('');
+    el.querySelectorAll('[data-a]').forEach(b=> b.onclick = ()=> list[+b.dataset.a].fn());
+  }
+  function botHome(){
+    bubble('bot','أهلاً بيك في <b>مطعم البركة</b> 🍽<br>اختار من المنيو وأنا أجهز طلبك.');
+    actions([
+      {label:'🍔 الأكل', fn:()=> botCat('أكل')},
+      {label:'🥤 المشروبات', fn:()=> botCat('مشروبات')},
+      {label:'🍰 الحلويات', fn:()=> botCat('حلويات')},
+      {label:'🛒 السلة ('+cartCount()+')', fn:()=> botCart()}
+    ]);
+  }
+  const cartCount = ()=> Object.values(cart).reduce((a,b)=>a+b,0);
+  const cartTotal = ()=> Object.entries(cart).reduce((s,[id,q])=>{ const p = prods.find(x=>x.id===id); return s + (p?p.price*q:0); },0);
+  function botCat(cat){
+    bubble('me', cat);
+    bubble('bot','اختار الصنف:');
+    const list = prods.filter(p=>p.cat===cat).map(p=>({label:p.name+' — '+money(p.price), fn:()=> botAdd(p)}));
+    list.push({label:'⬅ رجوع', fn:botHome});
+    actions(list);
+  }
+  function botAdd(p){
+    bubble('me', p.name);
+    cart[p.id] = (cart[p.id]||0)+1;
+    bubble('bot', 'اتضاف ✅ عندك في السلة <b>'+cartCount()+'</b> صنف بإجمالي <b>'+money(cartTotal())+'</b>');
+    actions([{label:'➕ أضيف تاني', fn:()=>botCat(p.cat)}, {label:'🛒 السلة', fn:botCart}, {label:'🏠 القائمة', fn:botHome}]);
+  }
+  function botCart(){
+    bubble('me','السلة');
+    if(!cartCount()){ bubble('bot','السلة فاضية 🛒'); actions([{label:'🏠 القائمة', fn:botHome}]); return; }
+    const rows = Object.entries(cart).map(([id,q])=>{ const p = prods.find(x=>x.id===id); return `• ${p.name} × ${q} = ${money(p.price*q)}`; }).join('<br>');
+    bubble('bot', rows + '<br><b>الإجمالي: '+money(cartTotal())+'</b>');
+    actions([{label:'✅ تأكيد الطلب', fn:botCheckout}, {label:'🏠 القائمة', fn:botHome}]);
+  }
+  function botCheckout(){
+    bubble('me','تأكيد الطلب');
+    bubble('bot','تمام! اكتب اسمك ورقمك في رسالة واحدة كده: <b>أحمد 01001234567</b>');
+    actions([{label:'أحمد 01001234567 (تجربة)', fn:()=> botFinish('أحمد', '01001234567')}]);
+  }
+  function botFinish(name, phone){
+    bubble('me', name + ' ' + phone);
+    const items = Object.entries(cart).map(([id,q])=>{ const p = prods.find(x=>x.id===id); return {name:p.name, price:p.price, qty:q}; });
+    const o = {id:uid(), name, phone, items, total:cartTotal(), date:todayISO(), time:nowTime(), status:'new'};
+    orders.unshift(o); save();
+    bubble('bot','اتسجل طلبك ✅<br>رقم الطلب: <b>#'+(1000+orders.length)+'</b><br>الإجمالي: <b>'+money(o.total)+'</b><br>هنكلمك على '+phone+' لما يجهز.');
+    cart = {};
+    actions([{label:'🏠 طلب جديد', fn:botHome}, {label:'📦 شوف الطلبات', fn:()=>{ go('orders'); renderOrders(); }}]);
+    stats(); renderOrders();
+  }
+  function resetChat(){
+    cart = {};
+    document.getElementById('chat').innerHTML = '';
+    botHome();
+  }
+
+  /* ---- generated code ---- */
+  function menuJson(){ return JSON.stringify(prods.map(p=>({n:p.name, p:p.price, c:p.cat})), null, 1); }
+  function renderCode(){
+    const code = `# بوت طلبات تلجرام — كود جاهز (بايثون، مكتبات ستاندرد بس)
+# 1) حط التوكن من BotFather تحت  2) شغّل الملف على أي استضافة مجانية
+import json, time, urllib.request, urllib.parse
+
+TOKEN = "PUT_YOUR_TOKEN_HERE"
+OWNER_CHAT_ID = 0   # حط رقم شاتك هنا (هتلاقيه لما تكلم البوت أول مرة)
+API = f"https://api.telegram.org/bot{TOKEN}/"
+MENU = ${menuJson()}
+carts = {}
+
+def call(method, **kw):
+    data = urllib.parse.urlencode(kw).encode()
+    return json.load(urllib.request.urlopen(API + method, data, timeout=40))
+
+def kb(rows):
+    return json.dumps({"inline_keyboard": rows})
+
+def home(cid):
+    cats = sorted({i["c"] for i in MENU})
+    call("sendMessage", chat_id=cid, text="أهلاً بيك في مطعم البركة 🍽\\nاختار من المنيو:",
+         reply_markup=kb([[{"text": c, "callback_data": "c:" + c}] for c in cats] +
+                         [[{"text": "🛒 السلة", "callback_data": "cart"}]]))
+def cat(cid, c):
+    rows = [[{"text": f'{i["n"]} — {i["p"]} ج.م', "callback_data": "a:" + i["n"]}] for i in MENU if i["c"] == c]
+    rows.append([{"text": "⬅ رجوع", "callback_data": "home"}])
+    call("sendMessage", chat_id=cid, text="اختار الصنف:", reply_markup=kb(rows))
+def cart_view(cid):
+    c = carts.get(cid, {})
+    if not c: return call("sendMessage", chat_id=cid, text="السلة فاضية 🛒")
+    total = sum(next(i["p"] for i in MENU if i["n"] == n) * q for n, q in c.items())
+    txt = "\\n".join(f"• {n} × {q}" for n, q in c.items()) + f"\\n\\nالإجمالي: {total} ج.م"
+    call("sendMessage", chat_id=cid, text=txt,
+         reply_markup=kb([[{"text": "✅ تأكيد الطلب", "callback_data": "ok"}], [{"text": "🏠 القائمة", "callback_data": "home"}]]))
+
+off = None
+print("bot running…")
+while True:
+    try:
+        r = call("getUpdates", offset=off, timeout=30)
+        for u in r.get("result", []):
+            off = u["update_id"] + 1
+            if "callback_query" in u:
+                q = u["callback_query"]; cid = q["message"]["chat"]["id"]; d = q["data"]
+                call("answerCallbackQuery", callback_query_id=q["id"])
+                if d == "home": home(cid)
+                elif d == "cart": cart_view(cid)
+                elif d == "ok":
+                    cart = carts.get(cid, {})
+                    lines = "\\n".join(f"• {n} × {q2}" for n, q2 in cart.items())
+                    call("sendMessage", chat_id=cid, text="اتسجل طلبك ✅\\n" + lines)
+                    call("sendMessage", chat_id=OWNER_CHAT_ID, text="طلب جديد 🛒\\n" + lines)
+                    carts[cid] = {}
+                elif d.startswith("c:"): cat(cid, d[2:])
+                elif d.startswith("a:"):
+                    n = d[2:]; carts.setdefault(cid, {})
+                    carts[cid][n] = carts[cid].get(n, 0) + 1
+                    call("sendMessage", chat_id=cid, text=f"اتضاف {n} ✅", reply_markup=kb([[{"text": "🛒 السلة", "callback_data": "cart"}]]))
+            elif "message" in u:
+                home(u["message"]["chat"]["id"])
+    except Exception as e:
+        print("err", e); time.sleep(3)
+`;
+    document.getElementById('codeBox').textContent = code;
+    document.getElementById('codeLen').textContent = (code.length/1024).toFixed(1) + ' KB';
+    window.__code = code;
+  }
+  document.getElementById('btnCopyCode').onclick = ()=> copyText(window.__code || '');
+  document.getElementById('btnCopyMenu').onclick = ()=> copyText(menuJson());
+
+  resetChat(); renderCats(); renderProds(); renderOrders(); renderCode();
+  window.__appReady = true;
+})();
+
+</script>
+</body>
+</html>
