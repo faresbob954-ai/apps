@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="data:,">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="حسابات المدرس — تطبيق عربي شغال من غير نت، البيانات على جهازك.">
+<title>حسابات المدرس</title>
+<style>
+/* ===== Instinct Arabic App Kit — base styles (shared by all apps) ===== */
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#eef2f4; --card:#ffffff; --ink:#0d211d; --muted:#66787a; --line:#e2e8ea;
+  --brand:#0f766e; --brand-2:#0b5d57; --brand-soft:#e6f4f1;
+  --accent:#f59e0b; --accent-soft:#fef3c7;
+  --danger:#dc2626; --danger-soft:#fee2e2;
+  --ok:#15803d; --ok-soft:#dcfce7;
+  --info:#1d4ed8; --info-soft:#dbeafe;
+  --r:18px; --shadow:0 1px 2px rgba(13,33,29,.06),0 8px 24px -12px rgba(13,33,29,.18);
+  --nav-h:64px;
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Cairo",system-ui,-apple-system,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));
+  overflow-x:hidden;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--brand);text-decoration:none}
+
+/* ---- app shell ---- */
+.app{max-width:560px;margin:0 auto;min-height:100vh;position:relative}
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);
+  color:#fff;padding:16px 18px 20px;
+  border-radius:0 0 26px 26px;box-shadow:0 10px 24px -18px rgba(11,93,87,.9);
+}
+.topbar::after{content:"";position:absolute;inset:0;border-radius:0 0 26px 26px;
+  background:radial-gradient(120px 120px at 88% -10%,rgba(255,255,255,.16),transparent 70%),
+             radial-gradient(160px 160px at 8% 120%,rgba(255,255,255,.10),transparent 70%);
+  pointer-events:none}
+.tb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.tb-title{font-size:19px;font-weight:700;letter-spacing:-.2px}
+.tb-sub{font-size:12.5px;opacity:.85;margin-top:2px}
+.tb-btn{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;
+  display:grid;place-items:center;flex:0 0 auto}
+.tb-btn:active{background:rgba(255,255,255,.28)}
+.tb-stats{display:flex;gap:10px;margin-top:14px;position:relative;z-index:1}
+.stat{flex:1;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.16);
+  border-radius:14px;padding:9px 11px;backdrop-filter:blur(4px)}
+.stat b{display:block;font-size:16px;font-weight:700;letter-spacing:-.3px}
+.stat span{font-size:11px;opacity:.85}
+
+.page{padding:16px 14px 24px}
+.view[hidden]{display:none}
+
+/* ---- cards & lists ---- */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.card.tight{padding:0;overflow:hidden}
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}
+.sec-title h2{font-size:15px;font-weight:700}
+.sec-title .link{font-size:12.5px;color:var(--brand);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.tiny{font-size:11.5px}
+.bold{font-weight:700}
+.center{text-align:center}
+.row{display:flex;align-items:center;gap:10px}
+.row.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.ellip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+.item:last-child{border-bottom:0}
+.item:active{background:#f6f9f9}
+.avatar{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
+  background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:15px}
+.avatar.amber{background:var(--accent-soft);color:#92400e}
+.avatar.blue{background:var(--info-soft);color:var(--info)}
+.avatar.red{background:var(--danger-soft);color:var(--danger)}
+.avatar.green{background:var(--ok-soft);color:var(--ok)}
+.item .t{font-weight:600;font-size:14.5px}
+.item .s{font-size:12px;color:var(--muted);margin-top:1px}
+.item .end{text-align:left;flex:0 0 auto}
+
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;
+  padding:3px 9px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
+.badge.amber{background:var(--accent-soft);color:#92400e}
+.badge.red{background:var(--danger-soft);color:var(--danger)}
+.badge.green{background:var(--ok-soft);color:var(--ok)}
+.badge.blue{background:var(--info-soft);color:var(--info)}
+.badge.gray{background:#eef1f2;color:var(--muted)}
+
+/* ---- buttons ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:46px;padding:0 18px;border-radius:14px;font-weight:700;font-size:14.5px;
+  background:var(--brand);color:#fff;transition:transform .06s ease,filter .15s}
+.btn:active{transform:scale(.985);filter:brightness(.95)}
+.btn.block{width:100%}
+.btn.ghost{background:var(--brand-soft);color:var(--brand)}
+.btn.outline{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:var(--danger-soft);color:var(--danger)}
+.btn.amber{background:var(--accent);color:#4a2c00}
+.btn.sm{height:36px;padding:0 13px;font-size:13px;border-radius:11px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.iconbtn{width:38px;height:38px;border-radius:11px;background:#f1f5f5;color:var(--muted);display:grid;place-items:center}
+.iconbtn:active{background:#e6ecec}
+
+/* ---- forms ---- */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.input,select.input,textarea.input{
+  width:100%;height:46px;padding:0 13px;border-radius:13px;border:1.5px solid var(--line);
+  background:#fbfdfd;outline:none;transition:border-color .15s,background .15s}
+textarea.input{height:auto;min-height:74px;padding:11px 13px;resize:vertical}
+.input:focus{border-color:var(--brand);background:#fff}
+select.input{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(0% + 16px) 21px,calc(0% + 21px) 21px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-left:34px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---- bottom sheet ---- */
+.sheet-wrap{position:fixed;inset:0;z-index:60;display:none}
+.sheet-wrap.open{display:block}
+.sheet-bg{position:absolute;inset:0;background:rgba(10,25,22,.45);backdrop-filter:blur(2px)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;
+  background:#fff;border-radius:24px 24px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom,0px));
+  max-height:92vh;overflow:auto;animation:up .22s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.sheet .grab{width:40px;height:4px;border-radius:99px;background:#dde5e5;margin:6px auto 12px}
+.sheet h3{font-size:17px;font-weight:700;margin-bottom:12px}
+
+/* ---- toast ---- */
+#toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 18px);transform:translate(-50%,20px);
+  background:#0d211d;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:600;
+  opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:88%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---- bottom nav ---- */
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:40;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  display:flex;max-width:560px;margin:0 auto}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:10.5px;font-weight:600;color:#8a9a9a;padding:6px 2px 4px}
+.nav button svg{width:22px;height:22px;stroke-width:1.9}
+.nav button.on{color:var(--brand)}
+.nav button.on svg{stroke-width:2.4}
+.nav .fabwrap{flex:0 0 68px;display:grid;place-items:center}
+.fab{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  color:#fff;display:grid;place-items:center;margin-top:-22px;box-shadow:0 10px 20px -8px rgba(11,93,87,.75)}
+.fab:active{transform:scale(.96)}
+
+/* ---- misc ---- */
+.empty{text-align:center;padding:38px 20px;color:var(--muted)}
+.empty .ico{font-size:34px;margin-bottom:8px;opacity:.55}
+.empty b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:3px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:7px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--line);
+  font-size:13px;font-weight:600;color:var(--muted)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.divider{height:1px;background:var(--line);margin:12px 0}
+.kv{display:flex;justify-content:space-between;padding:7px 0;font-size:14px}
+.kv.total{font-weight:800;font-size:16.5px;border-top:1.5px dashed var(--line);margin-top:6px;padding-top:12px}
+.stepper{display:flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.stepper button{width:34px;height:34px;display:grid;place-items:center;font-size:18px;font-weight:700;color:var(--brand);background:#f7fafa}
+.stepper span{min-width:30px;text-align:center;font-weight:700;font-size:14px}
+.wa{background:#25d366;color:#fff}
+.print-only{display:none}
+@media print{
+  .topbar,.nav,.sheet-wrap,#toast,.no-print{display:none!important}
+  body{background:#fff;padding:0}
+  .print-only{display:block}
+  .card{box-shadow:none;border:1px solid #ddd}
+}
+@media (min-width:520px){ .page{padding:18px 20px 28px} }
+
+</style>
+</head>
+<body data-key="tutor">
+<div class="app">
+<header class="topbar">
+  <div class="tb-row">
+    <div><div class="tb-title">حسابات المدرس</div><div class="tb-sub">طلاب · مجموعات · مدفوعات</div></div>
+    <button class="tb-btn" id="btnAddStudent" aria-label="طالب جديد">+</button>
+  </div>
+  <div class="tb-stats">
+    <div class="stat"><b id="stStudents">0</b><span>طالب</span></div>
+    <div class="stat"><b id="stPaid">0</b><span>محصّل الشهر</span></div>
+    <div class="stat"><b id="stDue">0</b><span>متأخر</span></div>
+  </div>
+</header>
+
+<main class="page">
+  <section class="view" id="v-st">
+    <div class="chips" id="groupChips" style="margin-bottom:10px"></div>
+    <div class="card tight" id="studentList"></div>
+  </section>
+
+  <section class="view" id="v-groups" hidden>
+    <div class="sec-title"><h2>المجموعات</h2><span class="link" id="addGroup">+ مجموعة</span></div>
+    <div class="card tight" id="groupList"></div>
+  </section>
+
+  <section class="view" id="v-pays" hidden>
+    <div class="sec-title"><h2>المدفوعات</h2><span class="link" id="clearPays">مسح السجل</span></div>
+    <div class="card tight" id="payList"></div>
+  </section>
+</main>
+
+<nav class="nav">
+  <button data-view="st" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M17 8h4M19 6v4"/></svg><span>الطلاب</span></button>
+  <button data-view="groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="8" cy="9" r="2.6"/><circle cx="16" cy="9" r="2.6"/><path d="M2.5 19c0-2.7 2.4-4.4 5.5-4.4s5.5 1.7 5.5 4.4"/><path d="M15 14.6c3 .1 5.5 1.7 5.5 4.4"/></svg><span>المجموعات</span></button>
+  <button data-view="pays"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>المدفوعات</span></button>
+</nav>
+
+<div class="sheet-wrap" id="shSt">
+  <div class="sheet-bg"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3 id="stTitle">طالب جديد</h3>
+    <div class="field"><label>اسم الطالب</label><input class="input" id="stName" placeholder="مثال: يوسف أحمد"></div>
+    <div class="field"><label>رقم ولي الأمر</label><input class="input" id="stPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+    <div class="grid2">
+      <div class="field"><label>المجموعة</label><select class="input" id="stGroup"></select></div>
+      <div class="field"><label>الاشتراك الشهري</label><input class="input" id="stFee" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <div class="field"><label>ملاحظات</label><input class="input" id="stNote" placeholder="اختياري"></div>
+    <div class="grid2">
+      <button class="btn" id="btnSaveStudent">حفظ</button>
+      <button class="btn danger" id="btnDelStudent" hidden>حذف</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="shCard">
+  <div class="sheet-bg"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3 id="cardName">الطالب</h3>
+    <div class="card" style="box-shadow:none;border:1px solid var(--line);padding:10px 12px" id="cardBody"></div>
+    <div class="sec-title"><h2>سجل الدفع</h2></div>
+    <div class="card tight" id="cardPays" style="margin-bottom:12px"></div>
+    <div class="grid2">
+      <button class="btn" id="btnCollect">تحصيل الشهر</button>
+      <button class="btn wa" id="btnWaSt">تذكير واتساب</button>
+    </div>
+    <button class="btn outline block" style="margin-top:8px" id="btnEditStudent">تعديل البيانات</button>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="shGroup">
+  <div class="sheet-bg"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3 id="grpTitle">مجموعة جديدة</h3>
+    <div class="field"><label>اسم المجموعة</label><input class="input" id="gName" placeholder="مثال: تالتة ثانوي – رياضة"></div>
+    <div class="grid2">
+      <div class="field"><label>المادة</label><input class="input" id="gSubject" placeholder="رياضيات"></div>
+      <div class="field"><label>الاشتراك الشهري</label><input class="input" id="gFee" inputmode="decimal" placeholder="300"></div>
+    </div>
+    <div class="field"><label>المواعيد</label><input class="input" id="gWhen" placeholder="السبت والثلاثاء 5 م"></div>
+    <div class="grid2">
+      <button class="btn" id="btnSaveGroup">حفظ</button>
+      <button class="btn danger" id="btnDelGroup" hidden>حذف</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="errbar" hidden style="position:fixed;top:0;left:0;right:0;background:#dc2626;color:#fff;padding:8px 12px;font-size:12px;z-index:99"></div>
+<style>
+.stu{display:flex;align-items:center;gap:11px;padding:13px 14px;border-bottom:1px solid var(--line)}
+.stu:last-child{border-bottom:0}
+.stu .nm{font-weight:700;font-size:14.5px}
+.stu .mt{font-size:12px;color:var(--muted)}
+</style>
+
+</div>
+<script>
+
+</script>
+<script>
+/* ===== shared helpers ===== */
+(function(){
+  const P = document.body.dataset.key || 'app';
+  const mem = {};
+  const store = {
+    get(k, d){ try{ const v = localStorage.getItem(P+'.'+k); return v ? JSON.parse(v) : (d!==undefined?d:null); }
+               catch(e){ return k in mem ? mem[k] : (d!==undefined?d:null); } },
+    set(k, v){ try{ localStorage.setItem(P+'.'+k, JSON.stringify(v)); }catch(e){ mem[k]=v; } }
+  };
+  window.store = store;
+  window.uid = ()=> Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+  window.esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  window.money = n => (Math.round((+n||0)*100)/100).toLocaleString('en-US') + ' ج.م';
+  window.num = n => (+n||0).toLocaleString('en-US');
+  window.pad = n => String(n).padStart(2,'0');
+  window.todayISO = () => { const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+  window.nowTime = () => { const d=new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); };
+  window.dateAr = iso => { if(!iso) return ''; const [y,m,d]=iso.split('-').map(Number);
+    const days=['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+    const mo=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    const dt=new Date(y,m-1,d); return days[dt.getDay()]+' '+d+' '+mo[m-1]; };
+  window.shortDate = iso => { if(!iso) return ''; const [y,m,d]=iso.split('-'); return d+'/'+m; };
+  window.addDays = (iso,n) => { const [y,m,d]=iso.split('-').map(Number); const dt=new Date(y,m-1,d+n);
+    return dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate()); };
+  window.daysBetween = (a,b) => Math.round((new Date(b)-new Date(a))/86400000);
+  window.toast = (msg, ms) => { const t=document.getElementById('toast'); if(!t) return;
+    t.textContent=msg; t.classList.add('show'); clearTimeout(window.__tt);
+    window.__tt=setTimeout(()=>t.classList.remove('show'), ms||2200); };
+  window.openSheet = id => { const s=document.getElementById(id); if(s){ s.classList.add('open'); document.body.style.overflow='hidden'; } };
+  window.closeSheet = id => { const s=document.getElementById(id); if(s){ s.classList.remove('open'); document.body.style.overflow=''; } };
+  window.wa = (phone, text) => {
+    let p = String(phone||'').replace(/[^0-9]/g,'');
+    if(p.startsWith('00')) p=p.slice(2);
+    if(p.startsWith('0')) p='20'+p.slice(1);
+    if(!p) return alert('مفيش رقم تليفون محفوظ');
+    const url='https://wa.me/'+p+'?text='+encodeURIComponent(text);
+    const w=window.open(url,'_blank'); if(!w) location.href=url;
+  };
+  window.copyText = async text => { try{ await navigator.clipboard.writeText(text); toast('اتنسخ ✓'); }
+    catch(e){ const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); ta.remove(); toast('اتنسخ ✓'); } };
+  window.shareText = async (title, text) => {
+    if(navigator.share){ try{ await navigator.share({title, text}); return; }catch(e){} }
+    copyText(text);
+  };
+  window.$ = s => document.querySelector(s);
+  window.$$ = s => Array.from(document.querySelectorAll(s));
+  window.on = (sel, ev, fn) => $$(sel).forEach(e=>e.addEventListener(ev,fn));
+  // visible error banner so a broken app is never mistaken for a working one
+  window.addEventListener('error', e=>{
+    const b=document.getElementById('errbar'); if(!b) return;
+    b.hidden=false; b.textContent='خطأ: '+(e.message||'مشكلة في التشغيل');
+  });
+  document.addEventListener('click', e=>{
+    const b=e.target.closest('[data-close]'); if(b) closeSheet(b.dataset.close);
+    const bg=e.target.closest('.sheet-bg'); if(bg) bg.parentElement.classList.remove('open'), document.body.style.overflow='';
+  });
+})();
+
+</script>
+<script>
+/* ===== حسابات المدرس ===== */
+(function(){
+  let groups = store.get('groups', null);
+  if(!groups){ groups = [
+    {id:uid(), name:'تالتة ثانوي – رياضة', subject:'رياضيات', fee:600, when:'السبت والثلاثاء 5 م'},
+    {id:uid(), name:'تانية ثانوي – فيزياء', subject:'فيزياء', fee:500, when:'الأحد والأربع 6 م'},
+    {id:uid(), name:'ابتدائي – تأسيس', subject:'عربي وحساب', fee:350, when:'الجمعة 11 ص'}
+  ]; store.set('groups', groups); }
+  let students = store.get('students', null);
+  if(!students){ students = [
+    {id:uid(), name:'يوسف أحمد', phone:'01001234567', group:groups[0].id, fee:600, note:''},
+    {id:uid(), name:'مريم سامي', phone:'01122334455', group:groups[0].id, fee:600, note:'بتحضر متأخر'},
+    {id:uid(), name:'عمر خالد', phone:'01233445566', group:groups[1].id, fee:500, note:''},
+    {id:uid(), name:'حبيبة محمد', phone:'01555667788', group:groups[2].id, fee:350, note:''}
+  ]; store.set('students', students); }
+  let pays = store.get('pays', []);
+  let selGroup = 'all', editingSt = null, editingGrp = null, activeSt = null;
+  const save = ()=>{ store.set('groups',groups); store.set('students',students); store.set('pays',pays); };
+  const curMonth = ()=> { const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1); };
+  const monthAr = k => { const [y,m]=k.split('-'); return ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][+m-1]+' '+y; };
+
+  function go(v){
+    $$('.view').forEach(s=> s.hidden = s.id !== 'v-'+v);
+    $$('.nav button').forEach(b=> b.classList.toggle('on', b.dataset.view===v));
+    window.scrollTo({top:0});
+  }
+  $$('.nav button').forEach(b=> b.addEventListener('click', ()=>go(b.dataset.view)));
+
+  const grpName = id => { const g = groups.find(x=>x.id===id); return g?g.name:'بدون مجموعة'; };
+  const paidOf = (sid, m) => pays.filter(p=> p.student===sid && p.month===m).reduce((s,p)=>s+(+p.amount||0),0);
+
+  function renderChips(){
+    const el = document.getElementById('groupChips');
+    el.innerHTML = `<button class="chip ${selGroup==='all'?'on':''}" data-g="all">الكل</button>` +
+      groups.map(g=>`<button class="chip ${selGroup===g.id?'on':''}" data-g="${g.id}">${esc(g.name)}</button>`).join('');
+    el.querySelectorAll('[data-g]').forEach(b=> b.onclick = ()=>{ selGroup = b.dataset.g; renderChips(); renderStudents(); });
+  }
+
+  function renderStudents(){
+    const el = document.getElementById('studentList');
+    const list = students.filter(s=> selGroup==='all' || s.group===selGroup);
+    if(!list.length){ el.innerHTML = '<div class="empty"><div class="ico">👨‍🏫</div><b>مفيش طلاب</b>اضغط + وضيف طالب</div>'; return; }
+    const m = curMonth();
+    el.innerHTML = list.map(s=>{
+      const paid = paidOf(s.id, m);
+      const ok = paid >= s.fee;
+      return `<div class="stu" data-s="${s.id}">
+        <div class="avatar ${ok?'green':'amber'}">${esc(s.name.slice(0,2))}</div>
+        <div class="grow"><div class="nm ellip">${esc(s.name)}</div>
+          <div class="mt ellip">${esc(grpName(s.group))} · ${money(s.fee)}</div></div>
+        <div class="end" style="text-align:left">${ok?'<span class="badge green">دفع</span>':'<span class="badge amber">عليه '+money(s.fee-paid)+'</span>'}</div>
+      </div>`;
+    }).join('');
+    el.querySelectorAll('[data-s]').forEach(x=> x.onclick = ()=> openCard(x.dataset.s));
+    stats();
+  }
+
+  function stats(){
+    const m = curMonth();
+    const totalPaid = pays.filter(p=>p.month===m).reduce((s,p)=>s+(+p.amount||0),0);
+    const due = students.reduce((s,st)=> s + Math.max(0, st.fee - paidOf(st.id, m)), 0);
+    document.getElementById('stStudents').textContent = num(students.length);
+    document.getElementById('stPaid').textContent = money(totalPaid).replace(' ج.م','');
+    document.getElementById('stDue').textContent = money(due).replace(' ج.م','');
+  }
+
+  function openCard(id){
+    activeSt = students.find(s=>s.id===id);
+    if(!activeSt) return;
+    const s = activeSt, m = curMonth(), paid = paidOf(s.id, m);
+    document.getElementById('cardName').textContent = s.name;
+    document.getElementById('cardBody').innerHTML = `
+      <div class="kv"><span>المجموعة</span><span class="bold">${esc(grpName(s.group))}</span></div>
+      <div class="kv"><span>الموبايل</span><span>${esc(s.phone)||'—'}</span></div>
+      <div class="kv"><span>الاشتراك</span><span>${money(s.fee)}</span></div>
+      <div class="kv"><span>شهر ${monthAr(m)}</span><span>${paid>=s.fee?'<span class="badge green">مدفوع</span>':'<span class="badge amber">متبقي '+money(s.fee-paid)+'</span>'}</span></div>
+      ${s.note?`<div class="kv"><span>ملاحظات</span><span>${esc(s.note)}</span></div>`:''}`;
+    const mine = pays.filter(p=>p.student===s.id).slice(0,10);
+    document.getElementById('cardPays').innerHTML = mine.length ? mine.map(p=>`<div class="item">
+        <div class="avatar green">✓</div><div class="grow"><div class="t">${monthAr(p.month)}</div>
+        <div class="s">${shortDate(p.date)} · ${esc(p.method)}</div></div><div class="end bold">${money(p.amount)}</div></div>`).join('')
+      : '<div class="empty" style="padding:22px"><b>مفيش مدفوعات</b>لسه محصلش حاجة</div>';
+    document.getElementById('btnCollect').onclick = ()=>{
+      pays.unshift({id:uid(), student:s.id, month:m, amount:Math.max(0, s.fee-paid)||s.fee, date:todayISO(), method:'كاش'});
+      save(); renderStudents(); renderPays(); openCard(s.id); toast('اتسجل التحصيل ✓');
+    };
+    document.getElementById('btnWaSt').onclick = ()=> wa(s.phone,
+      `أهلاً، تذكير باشتراك ${monthAr(m)} لـ${s.name} في مجموعة ${grpName(s.group)}.\nالمبلغ: ${money(s.fee)}${paid? '\nالمدفوع: '+money(paid):''}\nشكرًا لمتابعتكم.`);
+    document.getElementById('btnEditStudent').onclick = ()=>{ closeSheet('shCard'); openStudent(s.id); };
+    openSheet('shCard');
+  }
+
+  /* students */
+  function openStudent(id){
+    editingSt = id ? students.find(s=>s.id===id) : null;
+    document.getElementById('stTitle').textContent = editingSt?'تعديل الطالب':'طالب جديد';
+    document.getElementById('stName').value = editingSt?editingSt.name:'';
+    document.getElementById('stPhone').value = editingSt?editingSt.phone:'';
+    document.getElementById('stFee').value = editingSt?editingSt.fee:'';
+    document.getElementById('stNote').value = editingSt?editingSt.note:'';
+    const sel = document.getElementById('stGroup');
+    sel.innerHTML = groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('') || '<option value="">بدون مجموعة</option>';
+    if(editingSt) sel.value = editingSt.group;
+    document.getElementById('btnDelStudent').hidden = !editingSt;
+    openSheet('shSt');
+  }
+  document.getElementById('btnAddStudent').onclick = ()=> openStudent(null);
+  document.getElementById('btnSaveStudent').onclick = ()=>{
+    const name = document.getElementById('stName').value.trim();
+    if(!name){ toast('اكتب اسم الطالب'); return; }
+    const data = {name, phone:document.getElementById('stPhone').value.trim(),
+      group:document.getElementById('stGroup').value, fee:+document.getElementById('stFee').value||0,
+      note:document.getElementById('stNote').value.trim()};
+    if(editingSt) Object.assign(editingSt, data); else students.push({id:uid(), ...data});
+    save(); closeSheet('shSt'); renderStudents(); toast('اتحفظ ✓');
+  };
+  document.getElementById('btnDelStudent').onclick = ()=>{
+    if(!editingSt) return;
+    if(!confirm('تحذف الطالب "'+editingSt.name+'"؟')) return;
+    students = students.filter(s=>s.id!==editingSt.id); pays = pays.filter(p=>p.student!==editingSt.id);
+    save(); closeSheet('shSt'); renderStudents(); renderPays(); toast('اتحذف');
+  };
+
+  /* groups */
+  function renderGroups(){
+    const el = document.getElementById('groupList');
+    el.innerHTML = groups.length ? groups.map(g=>{
+      const n = students.filter(s=>s.group===g.id).length;
+      return `<div class="item" data-g="${g.id}">
+        <div class="avatar blue">${esc(g.name.slice(0,2))}</div>
+        <div class="grow"><div class="t ellip">${esc(g.name)}</div>
+        <div class="s">${esc(g.subject)} · ${esc(g.when)} · ${n} طالب</div></div>
+        <div class="end bold">${money(g.fee)}</div></div>`;
+    }).join('') : '<div class="empty"><div class="ico">👥</div><b>مفيش مجموعات</b></div>';
+    el.querySelectorAll('[data-g]').forEach(x=> x.onclick = ()=> openGroup(x.dataset.g));
+  }
+  function openGroup(id){
+    editingGrp = id ? groups.find(g=>g.id===id) : null;
+    document.getElementById('grpTitle').textContent = editingGrp?'تعديل المجموعة':'مجموعة جديدة';
+    document.getElementById('gName').value = editingGrp?editingGrp.name:'';
+    document.getElementById('gSubject').value = editingGrp?editingGrp.subject:'';
+    document.getElementById('gFee').value = editingGrp?editingGrp.fee:'';
+    document.getElementById('gWhen').value = editingGrp?editingGrp.when:'';
+    document.getElementById('btnDelGroup').hidden = !editingGrp;
+    openSheet('shGroup');
+  }
+  document.getElementById('addGroup').onclick = ()=> openGroup(null);
+  document.getElementById('btnSaveGroup').onclick = ()=>{
+    const name = document.getElementById('gName').value.trim();
+    if(!name){ toast('اكتب اسم المجموعة'); return; }
+    const data = {name, subject:document.getElementById('gSubject').value.trim(),
+      fee:+document.getElementById('gFee').value||0, when:document.getElementById('gWhen').value.trim()};
+    if(editingGrp) Object.assign(editingGrp, data); else groups.push({id:uid(), ...data});
+    save(); closeSheet('shGroup'); renderGroups(); renderChips(); renderStudents(); toast('اتحفظ ✓');
+  };
+  document.getElementById('btnDelGroup').onclick = ()=>{
+    if(!editingGrp) return;
+    if(!confirm('تحذف المجموعة؟ الطلاب هيفضلوا موجودين بدون مجموعة.')) return;
+    groups = groups.filter(g=>g.id!==editingGrp.id);
+    students.forEach(s=>{ if(s.group===editingGrp.id) s.group=''; });
+    save(); closeSheet('shGroup'); renderGroups(); renderChips(); renderStudents(); toast('اتحذفت');
+  };
+
+  /* payments log */
+  function renderPays(){
+    const el = document.getElementById('payList');
+    if(!pays.length){ el.innerHTML = '<div class="empty"><div class="ico">💰</div><b>مفيش مدفوعات</b>أول تحصيل هيظهر هنا</div>'; return; }
+    el.innerHTML = pays.slice(0,80).map(p=>{
+      const s = students.find(x=>x.id===p.student);
+      return `<div class="item"><div class="avatar green">✓</div>
+        <div class="grow"><div class="t ellip">${esc(s?s.name:'طالب محذوف')}</div>
+        <div class="s">${monthAr(p.month)} · ${shortDate(p.date)} · ${esc(p.method)}</div></div>
+        <div class="end bold">${money(p.amount)}</div></div>`;
+    }).join('');
+  }
+  document.getElementById('clearPays').onclick = ()=>{
+    if(!pays.length) return;
+    if(!confirm('تمسح كل سجل المدفوعات؟')) return;
+    pays = []; save(); renderPays(); renderStudents(); toast('اتمسح');
+  };
+
+  renderChips(); renderStudents(); renderGroups(); renderPays();
+  window.__appReady = true;
+})();
+
+</script>
+</body>
+</html>
